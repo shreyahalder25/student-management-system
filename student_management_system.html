@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SCREEN 1: LOGIN PAGE -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-icon large">🎓</div>
+        <h2>Welcome to EduTrack</h2>
+        <p>Sign in as Admin or Student</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" value="admin@edutrack.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" value="admin123" required>
+        </div>
+        <p id="loginError" class="error-text hidden">Invalid email or password!</p>
+        <button type="submit" class="btn btn-primary full-width">Sign In</button>
+      </form>
+
+      <div class="demo-hint">
+        <div>Admin: <strong>admin@edutrack.com</strong> / <strong>admin123</strong></div>
+        <div>Student: <strong>student@edutrack.com</strong> / <strong>student123</strong> (or student email + roll no)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MAIN DASHBOARD -->
+  <div id="dashboardScreen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <span>EduTrack</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button type="button" class="nav-item active" onclick="switchTab('dashboard', this)">
+          <span>📊</span> Dashboard
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('students', this)">
+          <span>👨‍🎓</span> Students
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('units', this)">
+          <span>📖</span> Units / Subjects
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('courses', this)">
+          <span>🎓</span> Courses
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('attendance', this)">
+          <span>📋</span> Attendance Record
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('marks', this)">
+          <span>📝</span> Marks & Grades
+        </button>
+        <button type="button" class="nav-item" onclick="switchTab('academicYear', this)">
+          <span>📅</span> Academic Year
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <div class="avatar small" id="userAvatar">AD</div>
+          <div>
+            <strong id="userRoleLabel">Admin Portal</strong>
+            <small id="sidebarSessionLabel">AY 2026-2027 • Odd</small>
+          </div>
+        </div>
+        <button type="button" class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <p class="subtitle" id="roleBanner">Manage student enrollments, courses, and academic records</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="role-pill" id="accessBadge">Full Access (Admin)</span>
+          <button type="button" id="themeToggle" class="theme-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+          <div class="date-pill" id="currentDate"></div>
+        </div>
+      </header>
+
+      <!-- 4 Stats Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div>
+            <span class="stat-label">Students</span>
+            <h3 id="statTotalStudents">0</h3>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">📖</div>
+          <div>
+            <span class="stat-label">Units</span>
+            <h3 id="statTotalUnits">0</h3>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">📚</div>
+          <div>
+            <span class="stat-label">Courses</span>
+            <h3 id="statTotalCourses">0</h3>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">📊</div>
+          <div>
+            <span class="stat-label">Avg. Marks</span>
+            <h3 id="statAvgMarks">0%</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: DASHBOARD OVERVIEW & CALENDAR -->
+      <div id="dashboardTab">
+        <section class="card">
+          <div class="card-header flex-between">
+            <h2 id="calendarTitle">📅 Academic Calendar</h2>
+            <div class="calendar-controls">
+              <button type="button" class="btn btn-ghost" onclick="changeMonth(-1)">◀ Prev</button>
+              <button type="button" class="btn btn-ghost" onclick="changeMonth(0)">Today</button>
+              <button type="button" class="btn btn-ghost" onclick="changeMonth(1)">Next ▶</button>
+            </div>
+          </div>
+
+          <div id="calendarWidget" class="calendar-grid"></div>
+
+          <div id="eventPanel" class="event-panel">
+            <h3 id="selectedDateHeading">Events for Selected Date</h3>
+
+            <form id="eventForm" class="modern-form event-form admin-only">
+              <div class="form-group">
+                <label>Event Type</label>
+                <select id="eventType" required>
+                  <option value="Exam">📝 Exam</option>
+                  <option value="Holiday">🏖️ Holiday</option>
+                  <option value="Deadline">⏰ Deadline</option>
+                  <option value="Event">📌 Event</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Event Title</label>
+                <input type="text" id="eventTitle" placeholder="e.g. Midterm Exam or Winter Break" required>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Event</button>
+              </div>
+            </form>
+
+            <ul id="eventList" class="event-list"></ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: STUDENTS SECTION -->
+      <div id="studentsTab" class="hidden">
+        <section class="card admin-only">
+          <div class="card-header">
+            <h2 id="formTitle">➕ Add New Student</h2>
+          </div>
+          <form id="studentForm" class="modern-form">
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" id="rollNo" placeholder="e.g. CS201" required>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="name" placeholder="e.g. Ananya Sen" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="email" placeholder="ananya@college.edu" required>
+            </div>
+            <div class="form-group">
+              <label>Course</label>
+              <input type="text" id="course" placeholder="e.g. B.Tech CSE" required>
+            </div>
+            <div class="form-group">
+              <label>Academic Year</label>
+              <select id="year" required>
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary">Save Student</button>
+              <button type="button" id="cancelBtn" class="btn btn-ghost hidden" onclick="resetStudentForm()">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header flex-between">
+            <h2>Enrolled Students (<span id="studentCount">0</span>)</h2>
+            <div class="search-box">
+              <span>🔍</span>
+              <input type="text" id="searchInput" placeholder="Search name, roll no, or course..." onkeyup="renderStudentsTable()">
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Roll No</th>
+                  <th>Course</th>
+                  <th>Year</th>
+                  <th class="text-right admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: UNITS / SUBJECTS SECTION -->
+      <div id="unitsTab" class="hidden">
+        <section class="card admin-only">
+          <div class="card-header">
+            <h2>➕ Add New Unit / Subject</h2>
+          </div>
+          <form id="unitForm" class="modern-form">
+            <div class="form-group">
+              <label>Unit Code</label>
+              <input type="text" id="unitCode" placeholder="e.g. CS301" required>
+            </div>
+            <div class="form-group">
+              <label>Unit Name</label>
+              <input type="text" id="unitName" placeholder="e.g. Database Systems" required>
+            </div>
+            <div class="form-group">
+              <label>Course</label>
+              <input type="text" id="unitCourse" placeholder="e.g. B.Tech CSE" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Unit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>All Units (<span id="unitCount">0</span>)</h2>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unit Code</th>
+                  <th>Unit Name</th>
+                  <th>Course</th>
+                  <th class="text-right admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="unitsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: COURSES SECTION -->
+      <div id="coursesTab" class="hidden">
+        <section class="card admin-only">
+          <div class="card-header">
+            <h2>➕ Add New Course</h2>
+          </div>
+          <form id="courseForm" class="modern-form">
+            <div class="form-group">
+              <label>Course Code</label>
+              <input type="text" id="courseCode" placeholder="e.g. BTECH-CS" required>
+            </div>
+            <div class="form-group">
+              <label>Course Title</label>
+              <input type="text" id="courseTitle" placeholder="e.g. B.Tech Computer Science" required>
+            </div>
+            <div class="form-group">
+              <label>Duration</label>
+              <input type="text" id="courseDuration" placeholder="e.g. 4 Years" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Course</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Available Courses (<span id="courseCount">0</span>)</h2>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Course Title</th>
+                  <th>Duration</th>
+                  <th class="text-right admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="coursesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 5: ATTENDANCE SECTION -->
+      <div id="attendanceTab" class="hidden">
+        <section class="card">
+          <div class="card-header flex-between">
+            <h2>Attendance Record</h2>
+            <button type="button" class="btn btn-primary admin-only" onclick="saveAttendance()">Save Attendance</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Course</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 6: MARKS & GRADES SECTION -->
+      <div id="marksTab" class="hidden">
+        <section class="card admin-only">
+          <div class="card-header">
+            <h2>📝 Record Student Marks</h2>
+          </div>
+          <form id="marksForm" class="modern-form">
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" id="markRollNo" placeholder="e.g. CS201" required>
+            </div>
+            <div class="form-group">
+              <label>Unit / Subject</label>
+              <input type="text" id="markUnit" placeholder="e.g. Database Systems" required>
+            </div>
+            <div class="form-group">
+              <label>Score (Out of 100)</label>
+              <input type="number" id="markScore" min="0" max="100" placeholder="85" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add Marks</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Exam Results</h2>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student</th>
+                  <th>Unit</th>
+                  <th>Marks</th>
+                  <th>Grade</th>
+                  <th class="text-right admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="marksTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 7: ACADEMIC YEAR SETTINGS -->
+      <div id="academicYearTab" class="hidden">
+        <section class="card">
+          <div class="card-header">
+            <h2>📅 Academic Session Info</h2>
+          </div>
+          <form id="sessionForm" class="modern-form">
+            <div class="form-group">
+              <label>Active Session</label>
+              <select id="activeSession">
+                <option value="2025-2026">2025 - 2026</option>
+                <option value="2026-2027" selected>2026 - 2027</option>
+                <option value="2027-2028">2027 - 2028</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Current Semester</label>
+              <select id="activeSemester">
+                <option value="Odd Semester (Fall)">Odd Semester (Fall)</option>
+                <option value="Even Semester (Spring)">Even Semester (Spring)</option>
+              </select>
+            </div>
+            <div class="form-actions admin-only">
+              <button type="submit" class="btn btn-primary">Update Session</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Action completed!</div>
+
+  <script src="script.js"></script>
+</body>
+</html>

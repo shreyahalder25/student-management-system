@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTrack — Student Management System</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SCREEN 1: LOGIN PAGE -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-icon large">🎓</div>
+        <h2>Welcome to EduTrack</h2>
+        <p>Sign in to manage student records</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="loginEmail" value="admin@edutrack.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" value="admin123" required>
+        </div>
+        <p id="loginError" class="error-text hidden">Invalid email or password!</p>
+        <button type="submit" class="btn btn-primary full-width">Sign In</button>
+      </form>
+
+      <div class="demo-hint">
+        Demo Login: <strong>admin@edutrack.com</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MAIN DASHBOARD (Hidden until logged in) -->
+  <div id="dashboardScreen" class="app-layout hidden">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <span>EduTrack</span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-item active" onclick="switchTab('students', this)">
+          <span>👨‍🎓</span> Students Directory
+        </button>
+        <button class="nav-item" onclick="switchTab('attendance', this)">
+          <span>📋</span> Daily Attendance
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <div class="avatar small">AD</div>
+          <div>
+            <strong>Admin Portal</strong>
+            <small>Academic Year 2026</small>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Students Directory</h1>
+          <p class="subtitle">Manage student enrollments, courses, and academic records</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="theme-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+          <div class="date-pill" id="currentDate"></div>
+        </div>
+      </header>
+
+      <!-- Stats Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div>
+            <span class="stat-label">Total Enrolled</span>
+            <h3 id="statTotalStudents">0</h3>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">📚</div>
+          <div>
+            <span class="stat-label">Active Courses</span>
+            <h3 id="statTotalCourses">0</h3>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <span class="stat-label">Present Today</span>
+            <h3 id="statAttendanceRate">100%</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: STUDENTS SECTION -->
+      <div id="studentsTab">
+        <section class="card">
+          <div class="card-header">
+            <h2 id="formTitle">➕ Add New Student</h2>
+          </div>
+          <form id="studentForm" class="modern-form">
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" id="rollNo" placeholder="e.g. CS201" required>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="name" placeholder="e.g. Ananya Sen" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="email" placeholder="ananya@college.edu" required>
+            </div>
+            <div class="form-group">
+              <label>Course</label>
+              <input type="text" id="course" placeholder="e.g. B.Tech CSE" required>
+            </div>
+            <div class="form-group">
+              <label>Academic Year</label>
+              <select id="year" required>
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary">Save Student</button>
+              <button type="button" id="cancelBtn" class="btn btn-ghost hidden" onclick="resetForm()">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header flex-between">
+            <h2>Enrolled Students (<span id="studentCount">0</span>)</h2>
+            <div class="search-box">
+              <span>🔍</span>
+              <input type="text" id="searchInput" placeholder="Search name, roll no, or course..." onkeyup="renderTable()">
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Roll No</th>
+                  <th>Course</th>
+                  <th>Year</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: ATTENDANCE SECTION -->
+      <div id="attendanceTab" class="hidden">
+        <section class="card">
+          <div class="card-header flex-between">
+            <h2>Mark Daily Attendance</h2>
+            <button class="btn btn-primary" onclick="saveAttendance()">Save Attendance</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Course</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Action completed!</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
