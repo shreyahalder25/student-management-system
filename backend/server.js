@@ -4,18 +4,21 @@ const mysql = require('mysql2/promise');
 const path = require('path');
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.use(cors());
 app.use(express.json());
 
 // MySQL Connection Pool
 const db = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  port: 3307,
-  password: 'MiliHalder252002',
-  database: 'edutrack'
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  port: Number(process.env.DB_PORT) || 3307,
+  password: process.env.DB_PASSWORD || 'MiliHalder252002',
+  database: process.env.DB_NAME || 'edutrack',
+  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}),
+  waitForConnections: true,
+  connectionLimit: 10
 });
 
 // 1. Health Check
@@ -279,11 +282,6 @@ app.put('/api/session', async (req, res) => {
 });
 
 // Serve Frontend
-app.use(express.static(path.join(__dirname, '..', 'fronted')));
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'fronted', 'student_management_system.html'));
-});
 const frontendPath = path.join(__dirname, '..', 'fronted');
 console.log('Serving frontend from:', frontendPath);
 
@@ -293,7 +291,6 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(frontendPath, 'student_management_system.html'));
 });
 
-
 app.listen(PORT, () => {
-  console.log(`EduTrack API running on http://localhost:${PORT}`);
+  console.log(`EduTrack API running on port ${PORT}`);
 });
